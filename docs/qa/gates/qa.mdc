@@ -1,0 +1,447 @@
+# QA Model-Driven Configuration (MDC) - MCP Platform
+# Version: 1.0
+# Last Updated: 2024-12-19
+# Status: Active
+
+# =============================================================================
+# QUALITY ASSURANCE CONFIGURATION
+# =============================================================================
+
+# Project Information
+project:
+  name: "MCP Platform"
+  version: "3.1"
+  architecture: "Polylith Monorepo with FastMCP 2.x"
+  description: "AI-Driven Dropshipping Platform with 20+ MCP Servers"
+
+# Quality Philosophy
+quality_philosophy:
+  testing_pyramid:
+    unit_tests:
+      coverage_target: 95
+      execution_time_max: 300  # seconds
+      priority: "highest"
+    integration_tests:
+      coverage_target: 80
+      execution_time_max: 900  # seconds
+      priority: "high"
+    e2e_tests:
+      coverage_target: 70
+      execution_time_max: 1800  # seconds
+      priority: "high"
+    performance_tests:
+      coverage_target: 100  # critical paths only
+      execution_time_max: 3600  # seconds
+      priority: "critical"
+    security_tests:
+      coverage_target: 100  # security-critical functions only
+      execution_time_max: 1200  # seconds
+      priority: "critical"
+
+# Testing Standards
+testing_standards:
+  unit_testing:
+    framework: "pytest"
+    async_support: true
+    coverage_tool: "pytest-cov"
+    parallel_execution: true
+    requirements:
+      - "Test all public methods and functions"
+      - "Test all error handling paths"
+      - "Test all edge cases and boundary conditions"
+      - "Use mocks for external dependencies"
+      - "Achieve 95%+ code coverage"
+    file_patterns:
+      - "test/bases/mcp/*/test_*.py"
+      - "test/components/mcp/*/test_*.py"
+    naming_convention:
+      test_files: "test_{module_name}.py"
+      test_classes: "Test{ClassName}"
+      test_methods: "test_{method_name}_{scenario}"
+
+  integration_testing:
+    framework: "custom_async_framework"
+    requirements:
+      - "Test database integration"
+      - "Test external API integration"
+      - "Test service-to-service communication"
+      - "Test error propagation and handling"
+      - "Use test databases and mock external services"
+    file_patterns:
+      - "test/servers/*/server_test.py"
+    test_data:
+      - "Use realistic test data"
+      - "Use test databases when possible"
+      - "Mock external services appropriately"
+
+  e2e_testing:
+    framework: "e2e_framework"
+    requirements:
+      - "Test complete user workflows"
+      - "Test multi-server coordination"
+      - "Test real data flow scenarios"
+      - "Test error recovery and resilience"
+      - "Use production-like data and environments"
+    file_patterns:
+      - "test/integration/end_to_end/scenarios/*_workflow.py"
+    workflows:
+      - "product_intelligence_workflow"
+      - "platform_bi_workflow"
+      - "market_intelligence_workflow"
+      - "customer_intelligence_workflow"
+      - "operational_support_workflow"
+      - "dropshipping_automation_workflow"
+
+  performance_testing:
+    framework: "performance_framework"
+    requirements:
+      - "Test response time requirements (< 100ms for critical operations)"
+      - "Test memory usage requirements (< 512MB per server)"
+      - "Test concurrent user requirements (100+ concurrent users)"
+      - "Test scalability requirements (horizontal scaling support)"
+      - "Establish performance baselines and regression testing"
+    file_patterns:
+      - "test/performance/*_performance.py"
+    metrics:
+      response_time:
+        critical_operations: 100  # ms
+        standard_operations: 500  # ms
+      memory_usage:
+        per_server_max: 512  # MB
+        per_server_target: 256  # MB
+      concurrent_users:
+        minimum: 100
+        target: 500
+      uptime:
+        target: 99.9  # percentage
+
+  security_testing:
+    framework: "security_framework"
+    requirements:
+      - "Test authentication mechanisms"
+      - "Test authorization and access control"
+      - "Test input validation and sanitization"
+      - "Test vulnerability scanning"
+      - "Test security error handling"
+    file_patterns:
+      - "test/security/*_security.py"
+    security_areas:
+      - "authentication"
+      - "authorization"
+      - "input_validation"
+      - "vulnerability_scanning"
+      - "error_handling"
+      - "data_encryption"
+      - "audit_logging"
+
+# Quality Gates
+quality_gates:
+  coverage_requirements:
+    unit_tests: 95
+    integration_tests: 80
+    e2e_tests: 70
+    overall_coverage: 90
+    critical_paths: 100
+
+  performance_requirements:
+    test_execution_time:
+      unit_tests: 300  # seconds
+      integration_tests: 900  # seconds
+      e2e_tests: 1800  # seconds
+      performance_tests: 3600  # seconds
+      security_tests: 1200  # seconds
+    test_reliability: 99  # percentage
+    test_maintenance_window: 48  # hours
+
+  security_requirements:
+    vulnerability_severity: "zero_high_severity"
+    input_validation_coverage: 100  # percentage
+    authentication_coverage: 100  # percentage
+    authorization_coverage: 100  # percentage
+
+# MCP Server Testing Requirements
+mcp_servers:
+  product_intelligence:
+    status: "completed"
+    coverage: 95
+    last_updated: "2024-12-19T15:35:00Z"
+    quality_gate: "PASS"
+    testing_levels:
+      unit: "completed"
+      integration: "completed"
+      e2e: "completed"
+      performance: "completed"
+      security: "completed"
+
+  platform_bi:
+    status: "in_progress"
+    coverage: 85
+    last_updated: "2024-12-19T15:30:00Z"
+    quality_gate: "PASS"
+    testing_levels:
+      unit: "completed"
+      integration: "in_progress"
+      e2e: "pending"
+      performance: "pending"
+      security: "pending"
+
+  market_intelligence:
+    status: "planned"
+    coverage: 0
+    last_updated: null
+    quality_gate: "PENDING"
+    testing_levels:
+      unit: "pending"
+      integration: "pending"
+      e2e: "pending"
+      performance: "pending"
+      security: "pending"
+
+  customer_intelligence:
+    status: "planned"
+    coverage: 0
+    last_updated: null
+    quality_gate: "PENDING"
+    testing_levels:
+      unit: "pending"
+      integration: "pending"
+      e2e: "pending"
+      performance: "pending"
+      security: "pending"
+
+  operational_support:
+    status: "planned"
+    coverage: 0
+    last_updated: null
+    quality_gate: "PENDING"
+    testing_levels:
+      unit: "pending"
+      integration: "pending"
+      e2e: "pending"
+      performance: "pending"
+      security: "pending"
+
+  dropshipping_automation:
+    status: "planned"
+    coverage: 0
+    last_updated: null
+    quality_gate: "PENDING"
+    testing_levels:
+      unit: "pending"
+      integration: "pending"
+      e2e: "pending"
+      performance: "pending"
+      security: "pending"
+
+  ds_product_api:
+    status: "completed"
+    coverage: 95
+    last_updated: "2024-12-19T16:00:00Z"
+    quality_gate: "PASS"
+    testing_levels:
+      unit: "completed"
+      integration: "completed"
+      e2e: "completed"
+      performance: "completed"
+      security: "completed"
+
+# Testing Tools and Commands
+testing_tools:
+  test_runner:
+    command: "uv run python test/run_tests.py"
+    options:
+      unit: "--coverage"
+      integration: "--verbose"
+      e2e: "--scenarios"
+      performance: "--load"
+      security: "--scan"
+      all: "--all"
+
+  mcp_inspector:
+    command: "npx @modelcontextprotocol/inspector"
+    purpose: "MCP tool testing and validation"
+    coverage: 100  # percentage of tools tested
+
+  langgraph_dev:
+    command: "uv run langgraph dev --no-browser"
+    purpose: "LangGraph agent testing"
+    coverage: 80  # percentage of workflows tested
+
+  pytest:
+    command: "uv run pytest"
+    options:
+      coverage: "--cov"
+      verbose: "-v"
+      parallel: "-n auto"
+      html_report: "--html=report.html"
+
+# CI/CD Integration
+cicd_integration:
+  github_actions:
+    workflow_file: ".github/workflows/comprehensive-testing.yml"
+    triggers:
+      - "push"
+      - "pull_request"
+    jobs:
+      - "unit-tests"
+      - "integration-tests"
+      - "e2e-tests"
+      - "performance-tests"
+      - "security-tests"
+    quality_gates:
+      - "coverage_threshold"
+      - "performance_threshold"
+      - "security_threshold"
+
+  test_automation:
+    automated_execution: true
+    parallel_execution: true
+    test_reporting: true
+    failure_notifications: true
+    test_maintenance: true
+
+# Documentation Requirements
+documentation_requirements:
+  testing_docs:
+    - "README.md"
+    - "TESTING_GUIDE.md"
+    - "PERFORMANCE_REQUIREMENTS.md"
+    - "SECURITY_REQUIREMENTS.md"
+    - "TESTING_EXAMPLES.md"
+  
+  test_code_docs:
+    - "Test methods must be documented"
+    - "Test data and fixtures must be documented"
+    - "Test configuration must be documented"
+    - "Test utilities must be documented"
+    - "Test troubleshooting must be documented"
+
+# Quality Metrics and KPIs
+quality_metrics:
+  coverage_metrics:
+    unit_test_coverage: 95  # percentage
+    integration_test_coverage: 80  # percentage
+    e2e_test_coverage: 70  # percentage
+    overall_test_coverage: 90  # percentage
+
+  performance_metrics:
+    test_execution_time: 30  # minutes
+    test_pass_rate: 99  # percentage
+    test_maintenance_time: 48  # hours
+    bug_detection_rate: 95  # percentage
+
+  business_metrics:
+    ai_agent_efficiency: "measured"
+    business_entity_utilization: "tracked"
+    ai_insight_generation: "monitored"
+    development_overhead_reduction: "measured"
+
+# Testing Strategy Evolution
+testing_strategy:
+  phase_1_foundation:
+    status: "completed"
+    deliverables:
+      - "Comprehensive testing standards"
+      - "Manual testing framework"
+      - "Unit and integration testing"
+      - "MCP Inspector integration"
+      - "LangGraph agent testing"
+
+  phase_2_automation_enhancement:
+    status: "in_progress"
+    target_date: "Q1 2024"
+    deliverables:
+      - "E2E test automation"
+      - "Performance test automation"
+      - "Security test automation"
+      - "CI/CD pipeline optimization"
+      - "Test reporting and analytics"
+
+  phase_3_advanced_testing:
+    status: "planned"
+    target_date: "Q2 2024"
+    deliverables:
+      - "Load testing implementation"
+      - "Chaos engineering testing"
+      - "Accessibility testing"
+      - "Compliance testing"
+      - "Test data management"
+
+  phase_4_ai_powered_testing:
+    status: "planned"
+    target_date: "Q3 2024"
+    deliverables:
+      - "AI-generated test cases"
+      - "Intelligent test selection"
+      - "Automated test maintenance"
+      - "Predictive quality analysis"
+      - "Self-healing tests"
+
+# Success Criteria
+success_criteria:
+  quality_gates:
+    test_coverage: 90  # percentage
+    test_performance: 30  # minutes
+    test_reliability: 99  # percentage
+    test_security: "zero_high_severity"
+    test_maintenance: 48  # hours
+
+  automation_requirements:
+    automated_execution: 100  # percentage
+    cicd_integration: true
+    test_reporting: true
+    test_monitoring: true
+    test_maintenance: true
+
+# Support and Resources
+support_resources:
+  documentation:
+    main_docs: "docs/testing/README.md"
+    troubleshooting: "docs/testing/TESTING_TROUBLESHOOTING.md"
+    best_practices: "docs/testing/TESTING_BEST_PRACTICES.md"
+    roadmap: "docs/testing/QA_TESTING_ROADMAP.md"
+
+  tools:
+    test_runner: "test/run_tests.py"
+    mcp_inspector: "npx @modelcontextprotocol/inspector"
+    langgraph_dev: "uv run langgraph dev --no-browser"
+    pytest: "uv run pytest"
+
+  training:
+    tutorials: "docs/testing/TESTING_TUTORIALS.md"
+    examples: "docs/testing/MANUAL_TESTING_EXAMPLES.md"
+    anti_patterns: "docs/testing/TESTING_ANTI_PATTERNS.md"
+
+# Configuration Validation
+validation_rules:
+  required_fields:
+    - "project.name"
+    - "project.version"
+    - "quality_philosophy.testing_pyramid"
+    - "testing_standards.unit_testing"
+    - "quality_gates.coverage_requirements"
+    - "mcp_servers"
+    - "testing_tools"
+    - "cicd_integration"
+
+  value_constraints:
+    coverage_targets:
+      min: 0
+      max: 100
+    execution_times:
+      min: 1
+      max: 7200  # 2 hours
+    quality_gate_status:
+      allowed_values: ["PASS", "FAIL", "PENDING", "WAIVED"]
+
+# Version Control
+version_control:
+  schema_version: "1.0"
+  last_updated: "2024-12-19T16:00:00Z"
+  updated_by: "QA Team"
+  next_review: "2024-12-26T16:00:00Z"
+  change_log:
+    - "2024-12-19: Initial QA MDC creation"
+    - "2024-12-19: Added comprehensive testing standards"
+    - "2024-12-19: Added quality gates and metrics"
+    - "2024-12-19: Added MCP server testing requirements"

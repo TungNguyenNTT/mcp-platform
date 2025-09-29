@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: product-intelligence-feature-flags
+  labels:
+    app: product-intelligence-server
+    component: mcp-server
+    domain: product-intelligence
+data:
+  # Feature flags configuration
+  FEATURE_CACHING: "true"
+  FEATURE_ANALYTICS: "true"
+  FEATURE_ML_PREDICTIONS: "true"
+  FEATURE_CIRCUIT_BREAKER: "true"
+  FEATURE_RATE_LIMITING: "true"
+  
+  # Gradual rollout flags
+  FEATURE_GRADUAL_ROLLOUT: "false"
+  FEATURE_ROLLOUT_PERCENTAGE: "0"
+  
+  # A/B testing flags
+  FEATURE_AB_TESTING: "false"
+  FEATURE_AB_TEST_VARIANT: "control"
+  
+  # Performance flags
+  FEATURE_PERFORMANCE_MONITORING: "true"
+  FEATURE_DETAILED_LOGGING: "false"
+  
+  # Security flags
+  FEATURE_RATE_LIMITING_STRICT: "false"
+  FEATURE_AUTHENTICATION: "false"
+  
+  # Development flags
+  FEATURE_DEBUG_MODE: "false"
+  FEATURE_MOCK_RESPONSES: "false"

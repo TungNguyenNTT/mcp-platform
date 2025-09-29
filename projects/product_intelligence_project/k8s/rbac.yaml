@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: product-intelligence-mcp
+  labels:
+    app: product-intelligence-server
+    component: mcp-server
+    domain: product-intelligence
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: product-intelligence-mcp
+  labels:
+    app: product-intelligence-server
+    component: mcp-server
+    domain: product-intelligence
+rules:
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: product-intelligence-mcp
+  labels:
+    app: product-intelligence-server
+    component: mcp-server
+    domain: product-intelligence
+subjects:
+- kind: ServiceAccount
+  name: product-intelligence-mcp
+  namespace: default
+roleRef:
+  kind: Role
+  name: product-intelligence-mcp
+  apiGroup: rbac.authorization.k8s.io

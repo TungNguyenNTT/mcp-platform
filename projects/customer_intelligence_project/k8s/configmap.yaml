@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: customer-intelligence-config
+  namespace: customer-intelligence
+  labels:
+    app: customer-intelligence-server
+data:
+  # Application configuration
+  LOG_LEVEL: "INFO"
+  ENVIRONMENT: "production"
+  
+  # Database configuration
+  POSTGRES_MAX_CONNECTIONS: "20"
+  POSTGRES_CONNECTION_TIMEOUT: "30"
+  
+  # ClickHouse configuration
+  CLICKHOUSE_MAX_CONNECTIONS: "10"
+  CLICKHOUSE_CONNECTION_TIMEOUT: "30"
+  
+  # Redis configuration
+  REDIS_MAX_CONNECTIONS: "20"
+  REDIS_CONNECTION_TIMEOUT: "30"
+  REDIS_DEFAULT_TTL: "3600"
+  
+  # Monitoring configuration
+  METRICS_RETENTION_HOURS: "24"
+  HEALTH_CHECK_INTERVAL: "60"
+  ALERT_CHECK_INTERVAL: "30"
+  
+  # Performance configuration
+  RESPONSE_TIME_THRESHOLD_MS: "200"
+  ERROR_RATE_THRESHOLD_PERCENT: "5"
+  CPU_THRESHOLD_PERCENT: "80"
+  MEMORY_THRESHOLD_PERCENT: "80"
+  
+  # Privacy and security configuration
+  DATA_RETENTION_DAYS: "365"
+  ANONYMIZATION_ENABLED: "true"
+  GDPR_COMPLIANCE: "true"
+  
+  # Feature flags
+  ENABLE_ML_PREDICTIONS: "true"
+  ENABLE_SENTIMENT_ANALYSIS: "true"
+  ENABLE_BEHAVIOR_ANALYSIS: "true"
+  ENABLE_SUPPORT_AUTOMATION: "true"

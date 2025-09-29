@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling", "hatch-polylith-bricks"]
+build-backend = "hatchling.build"
+
+[project]
+name = "my_gcp_function_project"
+version = "0.1.0"
+description = 'A Python Polylith mcp code repo'
+authors = [{ name = "David Vujic" }]
+
+requires-python = ">=3.12"
+
+dependencies = [
+  "functions-framework~=3.9.2",
+]
+
+[tool.hatch.build.force-include]
+"main.py" = "main.py" # added by the build process
+"requirements.txt" = "requirements.txt" # added by the build process
+
+# This section is needed for the Hatchling build backend, to activate the polylith build hook.
+[tool.hatch.build.hooks.polylith-bricks]
+
+# This section is needed for building
+[tool.hatch.build.targets.wheel]
+packages = ["mcp"]
+
+[tool.polylith.bricks]
+"../../bases/mcp/greet_gcp_function" = "mcp/greet_gcp_function"
+"../../components/mcp/greeting" = "mcp/greeting"
+"../../components/mcp/log" = "mcp/log"

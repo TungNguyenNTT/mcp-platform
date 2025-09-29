@@ -1,0 +1,122 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-platform"
+version = "0.1.0"
+description = "MCP Platform - A Python Polylith architecture"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "David Vujic" }]
+dependencies = [
+    "fastapi~=0.116.1",
+    "uvicorn~=0.35.0",
+    "functions-framework~=3.9.2",
+    "sqlalchemy~=2.0.43",
+    "confluent-kafka~=2.11.0",
+    "httpx>=0.25.0",
+    "fastmcp>=2.3.1",
+    "pydantic>=2.5.0",
+    "structlog>=23.2.0",
+    "pandas>=2.1.0",
+    "numpy>=1.24.0",
+    "scikit-learn>=1.3.0",
+    "tenacity>=8.2.0",
+    "circuitbreaker>=1.4.0",
+    "python-dotenv>=1.0.0",
+    "aiofiles>=23.2.0",
+    "asyncpg>=0.29.0",
+    "clickhouse-connect>=0.6.0",
+    "redis>=5.0.0",
+    "langgraph>=0.2.0",
+    "langchain>=0.3.0",
+    "langchain-openai>=0.3.0",
+    "langchain-mcp-adapters>=0.1.0",
+    "openai>=1.0.0",
+    "langgraph-cli[inmem]>=0.4.2",
+    "mcp>=1.14.0",
+    "requests>=2.32.5",
+    "textblob>=0.19.0",
+    "vadersentiment>=3.3.2",
+    "elasticsearch>=8.0.0",
+    "aiohttp>=3.8.0",
+    "temporalio>=1.0.0",
+]
+
+[tool.uv]
+managed = true
+dev-dependencies = [
+  "mypy~=1.17.1",
+  "polylith-cli>=1.35.0",
+  "pytest~=8.4.2",
+  "pytest-cov~=6.0.0",
+  "pytest-asyncio~=0.21.0",
+  "ruff~=0.12.12",
+  "langgraph-cli>=0.2.0",
+]
+
+[tool.uv.workspace]
+members = ["projects/*"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build]
+dev-mode-dirs = ["components", "bases", "development", "."]
+
+
+[tool.polylith.bricks]
+"bases/mcp/message_api" = "mcp/message_api"
+"bases/mcp/consumer" = "mcp/consumer"
+"bases/mcp/greet_api" = "mcp/greet_api"
+"bases/mcp/greet_gcp_function" = "mcp/greet_gcp_function"
+"bases/mcp/greet_aws_lambda" = "mcp/greet_aws_lambda"
+"bases/mcp/product_intelligence" = "mcp/product_intelligence"
+"components/mcp/message" = "mcp/message"
+"components/mcp/dictionaries" = "mcp/dictionaries"
+"components/mcp/greeting" = "mcp/greeting"
+"components/mcp/database" = "mcp/database"
+"components/mcp/schema" = "mcp/schema"
+"components/mcp/log" = "mcp/log"
+"components/mcp/kafka" = "mcp/kafka"
+"components/mcp/product_intelligence" = "mcp/product_intelligence"
+
+[tool.ruff]
+exclude = [
+  ".git",
+  ".github",
+  "__pycache__",
+  ".mypy_cache",
+  ".ruff_cache",
+  "dist",
+  ".venv",
+  "./development/*.py",
+]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["test"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "--disable-warnings",
+    "--import-mode=importlib"
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "e2e: End-to-end tests",
+    "slow: Slow tests",
+    "performance: Performance tests",
+    "security: Security tests"
+]

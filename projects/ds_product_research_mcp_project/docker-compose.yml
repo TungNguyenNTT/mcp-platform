@@ -1,0 +1,158 @@
+version: '3.8'
+
+services:
+  ds-product-research-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=info
+      - MONGODB_MARKET_ANALYST_HOST=mongodb-market-analyst
+      - MONGODB_MARKET_ANALYST_PORT=27017
+      - MONGODB_MARKET_ANALYST_DATABASE=market_analyst
+      - MONGODB_ALIEXPRESS_CRAWLER_HOST=mongodb-aliexpress-crawler
+      - MONGODB_ALIEXPRESS_CRAWLER_PORT=27017
+      - MONGODB_ALIEXPRESS_CRAWLER_DATABASE=aliexpress_crawler
+      - MONGODB_SOCIAL_CRAWLER_HOST=mongodb-social-crawler
+      - MONGODB_SOCIAL_CRAWLER_PORT=27017
+      - MONGODB_SOCIAL_CRAWLER_DATABASE=social_crawler
+      - MYSQL_PRODUCT_ANALYST_HOST=mysql-product-analyst
+      - MYSQL_PRODUCT_ANALYST_PORT=3306
+      - MYSQL_PRODUCT_ANALYST_DATABASE=product_analyst
+      - MYSQL_PRODUCT_ANALYST_USERNAME=root
+      - MYSQL_PRODUCT_ANALYST_PASSWORD=password
+      - MYSQL_TREND_DATABASE_HOST=mysql-trend-database
+      - MYSQL_TREND_DATABASE_PORT=3306
+      - MYSQL_TREND_DATABASE_DATABASE=trend_database
+      - MYSQL_TREND_DATABASE_USERNAME=root
+      - MYSQL_TREND_DATABASE_PASSWORD=password
+      - MYSQL_ACCOUNTS_HOST=mysql-accounts
+      - MYSQL_ACCOUNTS_PORT=3306
+      - MYSQL_ACCOUNTS_DATABASE=accounts
+      - MYSQL_ACCOUNTS_USERNAME=root
+      - MYSQL_ACCOUNTS_PASSWORD=password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+    depends_on:
+      - mongodb-market-analyst
+      - mongodb-aliexpress-crawler
+      - mongodb-social-crawler
+      - mysql-product-analyst
+      - mysql-trend-database
+      - mysql-accounts
+      - redis
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - ds-product-research-network
+
+  mongodb-market-analyst:
+    image: mongo:7.0
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=market_analyst
+    volumes:
+      - mongodb-market-analyst-data:/data/db
+      - ./database/mongodb/market_analyst/init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    networks:
+      - ds-product-research-network
+
+  mongodb-aliexpress-crawler:
+    image: mongo:7.0
+    ports:
+      - "27018:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=aliexpress_crawler
+    volumes:
+      - mongodb-aliexpress-crawler-data:/data/db
+      - ./database/mongodb/aliexpress_crawler/init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    networks:
+      - ds-product-research-network
+
+  mongodb-social-crawler:
+    image: mongo:7.0
+    ports:
+      - "27019:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=social_crawler
+    volumes:
+      - mongodb-social-crawler-data:/data/db
+      - ./database/mongodb/social_crawler/init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    networks:
+      - ds-product-research-network
+
+  mysql-product-analyst:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=product_analyst
+    volumes:
+      - mysql-product-analyst-data:/var/lib/mysql
+      - ./database/mysql/product_analyst/init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    networks:
+      - ds-product-research-network
+
+  mysql-trend-database:
+    image: mysql:8.0
+    ports:
+      - "3307:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=trend_database
+    volumes:
+      - mysql-trend-database-data:/var/lib/mysql
+      - ./database/mysql/trend_database/init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    networks:
+      - ds-product-research-network
+
+  mysql-accounts:
+    image: mysql:8.0
+    ports:
+      - "3308:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=accounts
+    volumes:
+      - mysql-accounts-data:/var/lib/mysql
+      - ./database/mysql/accounts/init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+    networks:
+      - ds-product-research-network
+
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - ds-product-research-network
+
+volumes:
+  mongodb-market-analyst-data:
+  mongodb-aliexpress-crawler-data:
+  mongodb-social-crawler-data:
+  mysql-product-analyst-data:
+  mysql-trend-database-data:
+  mysql-accounts-data:
+  redis-data:
+
+networks:
+  ds-product-research-network:
+    driver: bridge

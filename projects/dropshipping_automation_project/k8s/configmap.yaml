@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dropshipping-automation-config
+  namespace: dropshipping-automation
+data:
+  # Application Configuration
+  LOG_LEVEL: "INFO"
+  ENVIRONMENT: "production"
+  
+  # Database Configuration
+  POSTGRES_HOST: "postgres-service"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "dropshipping_automation"
+  POSTGRES_USER: "postgres"
+  
+  # ClickHouse Configuration
+  CLICKHOUSE_HOST: "clickhouse-service"
+  CLICKHOUSE_PORT: "8123"
+  CLICKHOUSE_DB: "dropshipping_automation_analytics"
+  
+  # Redis Configuration
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  
+  # Server Configuration
+  SERVER_HOST: "0.0.0.0"
+  SERVER_PORT: "8000"
+  WORKERS: "4"
+  
+  # Monitoring Configuration
+  METRICS_ENABLED: "true"
+  HEALTH_CHECK_ENABLED: "true"
+  
+  # Workflow Configuration
+  MAX_WORKFLOW_RETRIES: "3"
+  WORKFLOW_TIMEOUT_SECONDS: "300"
+  
+  # Platform Integration Configuration
+  SYNC_FREQUENCY_MINUTES: "60"
+  MAX_SYNC_RETRIES: "3"
+  
+  # Process Optimization Configuration
+  OPTIMIZATION_BATCH_SIZE: "100"
+  OPTIMIZATION_FREQUENCY_HOURS: "24"
+  
+  # Exception Handling Configuration
+  EXCEPTION_RETRY_ATTEMPTS: "3"
+  EXCEPTION_RETRY_DELAY_SECONDS: "5"
+  
+  # Performance Monitoring Configuration
+  MONITORING_INTERVAL_MINUTES: "5"
+  METRICS_RETENTION_HOURS: "168"  # 7 days

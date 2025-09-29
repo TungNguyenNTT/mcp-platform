@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: product-intelligence-pdb
+  labels:
+    app: product-intelligence-server
+    component: mcp-server
+    domain: product-intelligence
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: product-intelligence-server

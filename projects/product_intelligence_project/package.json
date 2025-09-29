@@ -1,0 +1,23 @@
+{
+  "name": "product-intelligence-mcp-server",
+  "version": "1.0.0",
+  "description": "Product Intelligence MCP Server for dropshipping business analysis",
+  "scripts": {
+    "start": "python start_mcp_server.py",
+    "test": "python test_mcp_inspector.py",
+    "inspector": "npx @modelcontextprotocol/inspector"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/inspector": "latest"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "product-intelligence",
+    "dropshipping",
+    "analytics",
+    "ai"
+  ],
+  "author": "Product Intelligence Team",
+  "license": "MIT"
+}

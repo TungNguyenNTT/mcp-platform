@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-bi-config
+  namespace: mcp-platform
+  labels:
+    app: platform-bi-server
+    component: mcp-server
+    tier: business-intelligence
+data:
+  environment: "production"
+  log_level: "INFO"
+  postgres_host: "postgres.mcp-platform.svc.cluster.local"
+  postgres_port: "5432"
+  postgres_db: "platform_bi"
+  clickhouse_host: "clickhouse.mcp-platform.svc.cluster.local"
+  clickhouse_port: "9000"
+  clickhouse_db: "analytics"
+  redis_host: "redis.mcp-platform.svc.cluster.local"
+  redis_port: "6379"
+  cache_ttl: "3600"
+  max_connections: "100"
+  connection_timeout: "30"
+  query_timeout: "60"
+  enable_metrics: "true"
+  enable_tracing: "true"
+  enable_health_checks: "true"
+  rate_limit_requests: "1000"
+  rate_limit_window: "3600"
+  circuit_breaker_failure_threshold: "5"
+  circuit_breaker_timeout: "60"
+  circuit_breaker_expected_exception: "true"
+  enable_feature_flags: "true"
+  feature_flag_config_url: "http://feature-flags.mcp-platform.svc.cluster.local:8080"
+  monitoring_enabled: "true"
+  alerting_enabled: "true"
+  performance_monitoring: "true"
+  business_metrics_enabled: "true"

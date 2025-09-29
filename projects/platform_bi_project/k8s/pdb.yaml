@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: platform-bi-server-pdb
+  namespace: mcp-platform
+  labels:
+    app: platform-bi-server
+    component: mcp-server
+    tier: business-intelligence
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: platform-bi-server

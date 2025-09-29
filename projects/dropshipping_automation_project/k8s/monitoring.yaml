@@ -1,0 +1,108 @@
+apiVersion: v1
+kind: ServiceMonitor
+metadata:
+  name: dropshipping-automation-monitor
+  namespace: dropshipping-automation
+  labels:
+    app: dropshipping-automation-server
+spec:
+  selector:
+    matchLabels:
+      app: dropshipping-automation-server
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: dropshipping-automation-rules
+  namespace: dropshipping-automation
+  labels:
+    app: dropshipping-automation-server
+spec:
+  groups:
+  - name: dropshipping-automation.rules
+    rules:
+    - alert: DropshippingAutomationDown
+      expr: up{job="dropshipping-automation-server"} == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Dropshipping Automation Server is down"
+        description: "Dropshipping Automation Server has been down for more than 1 minute."
+    
+    - alert: DropshippingAutomationHighErrorRate
+      expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High error rate in Dropshipping Automation Server"
+        description: "Error rate is {{ $value }} errors per second for the last 5 minutes."
+    
+    - alert: DropshippingAutomationHighResponseTime
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1
+      for: 3m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High response time in Dropshipping Automation Server"
+        description: "95th percentile response time is {{ $value }} seconds."
+    
+    - alert: DropshippingAutomationHighMemoryUsage
+      expr: (container_memory_usage_bytes{container="dropshipping-automation-server"} / container_spec_memory_limit_bytes{container="dropshipping-automation-server"}) > 0.8
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High memory usage in Dropshipping Automation Server"
+        description: "Memory usage is {{ $value | humanizePercentage }} of the limit."
+    
+    - alert: DropshippingAutomationHighCPUUsage
+      expr: (rate(container_cpu_usage_seconds_total{container="dropshipping-automation-server"}[5m]) / container_spec_cpu_quota{container="dropshipping-automation-server"} * container_spec_cpu_period{container="dropshipping-automation-server"}) > 0.8
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High CPU usage in Dropshipping Automation Server"
+        description: "CPU usage is {{ $value | humanizePercentage }} of the limit."
+    
+    - alert: DropshippingAutomationWorkflowFailures
+      expr: rate(workflow_executions_total{status="failed"}[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High workflow failure rate in Dropshipping Automation Server"
+        description: "Workflow failure rate is {{ $value }} failures per second for the last 5 minutes."
+    
+    - alert: DropshippingAutomationPlatformSyncFailures
+      expr: rate(platform_syncs_total{status="failed"}[5m]) > 0.05
+      for: 3m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High platform sync failure rate in Dropshipping Automation Server"
+        description: "Platform sync failure rate is {{ $value }} failures per second for the last 5 minutes."
+    
+    - alert: DropshippingAutomationDatabaseConnectionFailure
+      expr: up{job="postgres"} == 0 or up{job="clickhouse"} == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Database connection failure in Dropshipping Automation Server"
+        description: "Database connection has been down for more than 1 minute."
+    
+    - alert: DropshippingAutomationRedisConnectionFailure
+      expr: up{job="redis"} == 0
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Redis connection failure in Dropshipping Automation Server"
+        description: "Redis connection has been down for more than 1 minute."

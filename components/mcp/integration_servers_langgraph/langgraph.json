@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "integration_servers_agent": "./core.py:IntegrationServersAgent"
+  },
+  "env": ".env"
+}

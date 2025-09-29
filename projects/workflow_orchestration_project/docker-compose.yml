@@ -1,0 +1,105 @@
+version: '3.8'
+
+services:
+  workflow-orchestration-server:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=workflow_orchestration
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_PORT=8123
+      - CLICKHOUSE_DB=analytics
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - TEMPORAL_HOST=temporal
+      - TEMPORAL_PORT=7233
+      - TEMPORAL_NAMESPACE=default
+      - KESTRA_URL=http://kestra:8080
+      - KESTRA_USERNAME=admin
+      - KESTRA_PASSWORD=admin
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=8000
+      - LOG_LEVEL=INFO
+    depends_on:
+      - postgres
+      - clickhouse
+      - redis
+      - temporal
+      - kestra
+    networks:
+      - workflow-network
+
+  postgres:
+    image: postgres:14
+    environment:
+      - POSTGRES_DB=workflow_orchestration
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/postgresql_schema.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - workflow-network
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    environment:
+      - CLICKHOUSE_DB=analytics
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./database/clickhouse_schema.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - workflow-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - workflow-network
+
+  temporal:
+    image: temporalio/auto-setup:latest
+    environment:
+      - DB=postgresql
+      - DB_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PWD=password
+      - POSTGRES_SEEDS=postgres
+      - DYNAMIC_CONFIG_FILE_PATH=config/dynamicconfig/development-sql.yaml
+    ports:
+      - "7233:7233"
+    depends_on:
+      - postgres
+    networks:
+      - workflow-network
+
+  kestra:
+    image: kestra/kestra:latest
+    environment:
+      - KESTRA_CONFIGURATION=kestra.server.port=8080
+    ports:
+      - "8080:8080"
+    networks:
+      - workflow-network
+
+volumes:
+  postgres_data:
+  clickhouse_data:
+  redis_data:
+
+networks:
+  workflow-network:
+    driver: bridge

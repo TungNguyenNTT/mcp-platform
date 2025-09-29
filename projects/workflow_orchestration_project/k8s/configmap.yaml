@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workflow-orchestration-config
+  labels:
+    app: workflow-orchestration-server
+data:
+  postgres_host: "postgres-service"
+  postgres_port: "5432"
+  postgres_db: "workflow_orchestration"
+  clickhouse_host: "clickhouse-service"
+  clickhouse_port: "8123"
+  clickhouse_db: "analytics"
+  redis_host: "redis-service"
+  redis_port: "6379"
+  temporal_host: "temporal-service"
+  temporal_port: "7233"
+  temporal_namespace: "default"
+  kestra_url: "http://kestra-service:8080"
+  log_level: "INFO"
+  server_host: "0.0.0.0"
+  server_port: "8000"

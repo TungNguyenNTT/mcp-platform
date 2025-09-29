@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ds-product-research-mcp-metrics
+  labels:
+    app: ds-product-research-mcp
+    service: metrics
+spec:
+  type: ClusterIP
+  ports:
+  - port: 9090
+    targetPort: 9090
+    protocol: TCP
+    name: metrics
+  selector:
+    app: ds-product-research-mcp
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ds-product-research-mcp
+  labels:
+    app: ds-product-research-mcp
+spec:
+  selector:
+    matchLabels:
+      app: ds-product-research-mcp
+      service: metrics
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ds-product-research-mcp-alerts
+  labels:
+    app: ds-product-research-mcp
+spec:
+  groups:
+  - name: ds-product-research-mcp
+    rules:
+    - alert: DSProductResearchMCPDown
+      expr: up{job="ds-product-research-mcp"} == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "DS Product Research MCP is down"
+        description: "DS Product Research MCP has been down for more than 1 minute."
+    
+    - alert: DSProductResearchMCPHighErrorRate
+      expr: rate(http_requests_total{job="ds-product-research-mcp",status=~"5.."}[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "DS Product Research MCP high error rate"
+        description: "DS Product Research MCP error rate is above 10% for more than 2 minutes."
+    
+    - alert: DSProductResearchMCPHighResponseTime
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="ds-product-research-mcp"}[5m])) > 1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "DS Product Research MCP high response time"
+        description: "DS Product Research MCP 95th percentile response time is above 1 second for more than 5 minutes."
+    
+    - alert: DSProductResearchMCPHighMemoryUsage
+      expr: (container_memory_usage_bytes{job="ds-product-research-mcp"} / container_spec_memory_limit_bytes{job="ds-product-research-mcp"}) > 0.8
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "DS Product Research MCP high memory usage"
+        description: "DS Product Research MCP memory usage is above 80% for more than 5 minutes."
+    
+    - alert: DSProductResearchMCPHighCPUUsage
+      expr: rate(container_cpu_usage_seconds_total{job="ds-product-research-mcp"}[5m]) > 0.8
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "DS Product Research MCP high CPU usage"
+        description: "DS Product Research MCP CPU usage is above 80% for more than 5 minutes."

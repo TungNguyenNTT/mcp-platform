@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling", "hatch-polylith-bricks"]
+build-backend = "hatchling.build"
+
+[project]
+name = "my_aws_lambda_project"
+version = "1.1.1"
+description = 'A Python Polylith mcp code repo'
+authors = [{ name = "David Vujic" }]
+
+requires-python = ">=3.12"
+
+dependencies = []
+
+# This section is needed for the Hatchling build backend, to activate the polylith build hook.
+[tool.hatch.build.hooks.polylith-bricks]
+
+# This section is needed for building sdsts
+[tool.hatch.build.targets.wheel]
+packages = ["mcp"]
+
+[tool.polylith.bricks]
+"../../bases/mcp/greet_aws_lambda" = "mcp/greet_aws_lambda"
+"../../components/mcp/greeting" = "mcp/greeting"
+"../../components/mcp/log" = "mcp/log"

@@ -1,0 +1,240 @@
+apiVersion: v1
+kind: ServiceMonitor
+metadata:
+  name: market-intelligence-monitor
+  namespace: mcp-platform
+  labels:
+    app: market-intelligence-server
+    component: mcp-server
+    prometheus: kube-prometheus
+spec:
+  selector:
+    matchLabels:
+      app: market-intelligence-server
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: market-intelligence-rules
+  namespace: mcp-platform
+  labels:
+    app: market-intelligence-server
+    component: mcp-server
+    prometheus: kube-prometheus
+spec:
+  groups:
+  - name: market-intelligence.rules
+    rules:
+    - alert: MarketIntelligenceHighErrorRate
+      expr: rate(http_requests_total{job="market-intelligence-server",status=~"5.."}[5m]) > 0.05
+      for: 2m
+      labels:
+        severity: warning
+        service: market-intelligence
+      annotations:
+        summary: "High error rate detected in Market Intelligence Server"
+        description: "Market Intelligence Server is experiencing {{ $value }} errors per second"
+    
+    - alert: MarketIntelligenceHighResponseTime
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="market-intelligence-server"}[5m])) > 0.5
+      for: 3m
+      labels:
+        severity: warning
+        service: market-intelligence
+      annotations:
+        summary: "High response time detected in Market Intelligence Server"
+        description: "95th percentile response time is {{ $value }}s"
+    
+    - alert: MarketIntelligenceHighMemoryUsage
+      expr: (container_memory_usage_bytes{name="market-intelligence-server"} / container_spec_memory_limit_bytes{name="market-intelligence-server"}) > 0.8
+      for: 2m
+      labels:
+        severity: warning
+        service: market-intelligence
+      annotations:
+        summary: "High memory usage detected in Market Intelligence Server"
+        description: "Memory usage is {{ $value | humanizePercentage }} of the limit"
+    
+    - alert: MarketIntelligenceHighCPUUsage
+      expr: rate(container_cpu_usage_seconds_total{name="market-intelligence-server"}[5m]) > 0.8
+      for: 2m
+      labels:
+        severity: warning
+        service: market-intelligence
+      annotations:
+        summary: "High CPU usage detected in Market Intelligence Server"
+        description: "CPU usage is {{ $value | humanizePercentage }}"
+    
+    - alert: MarketIntelligenceDatabaseConnectionFailure
+      expr: up{job="market-intelligence-server"} == 0
+      for: 1m
+      labels:
+        severity: critical
+        service: market-intelligence
+      annotations:
+        summary: "Market Intelligence Server is down"
+        description: "Market Intelligence Server has been down for more than 1 minute"
+    
+    - alert: MarketIntelligenceLowCacheHitRate
+      expr: (redis_keyspace_hits_total / (redis_keyspace_hits_total + redis_keyspace_misses_total)) < 0.7
+      for: 5m
+      labels:
+        severity: warning
+        service: market-intelligence
+      annotations:
+        summary: "Low cache hit rate in Market Intelligence Server"
+        description: "Cache hit rate is {{ $value | humanizePercentage }}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: market-intelligence-grafana-dashboard
+  namespace: mcp-platform
+  labels:
+    app: market-intelligence-server
+    component: mcp-server
+    grafana_dashboard: "1"
+data:
+  dashboard.json: |
+    {
+      "dashboard": {
+        "id": null,
+        "title": "Market Intelligence Server Dashboard",
+        "tags": ["market-intelligence", "mcp-server"],
+        "style": "dark",
+        "timezone": "browser",
+        "panels": [
+          {
+            "id": 1,
+            "title": "Request Rate",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "rate(http_requests_total{job=\"market-intelligence-server\"}[5m])",
+                "legendFormat": "{{method}} {{handler}}"
+              }
+            ],
+            "yAxes": [
+              {
+                "label": "requests/sec"
+              }
+            ],
+            "xAxes": [
+              {
+                "type": "time"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "title": "Response Time",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket{job=\"market-intelligence-server\"}[5m]))",
+                "legendFormat": "50th percentile"
+              },
+              {
+                "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job=\"market-intelligence-server\"}[5m]))",
+                "legendFormat": "95th percentile"
+              },
+              {
+                "expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job=\"market-intelligence-server\"}[5m]))",
+                "legendFormat": "99th percentile"
+              }
+            ],
+            "yAxes": [
+              {
+                "label": "seconds"
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "title": "Error Rate",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "rate(http_requests_total{job=\"market-intelligence-server\",status=~\"5..\"}[5m])",
+                "legendFormat": "5xx errors"
+              },
+              {
+                "expr": "rate(http_requests_total{job=\"market-intelligence-server\",status=~\"4..\"}[5m])",
+                "legendFormat": "4xx errors"
+              }
+            ],
+            "yAxes": [
+              {
+                "label": "errors/sec"
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "title": "Memory Usage",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "container_memory_usage_bytes{name=\"market-intelligence-server\"}",
+                "legendFormat": "Memory Usage"
+              }
+            ],
+            "yAxes": [
+              {
+                "label": "bytes"
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "title": "CPU Usage",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "rate(container_cpu_usage_seconds_total{name=\"market-intelligence-server\"}[5m])",
+                "legendFormat": "CPU Usage"
+              }
+            ],
+            "yAxes": [
+              {
+                "label": "cores"
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "title": "Business Metrics",
+            "type": "graph",
+            "targets": [
+              {
+                "expr": "market_intelligence_trends_analyzed_total",
+                "legendFormat": "Trends Analyzed"
+              },
+              {
+                "expr": "market_intelligence_competitors_tracked_total",
+                "legendFormat": "Competitors Tracked"
+              },
+              {
+                "expr": "market_intelligence_niches_identified_total",
+                "legendFormat": "Niches Identified"
+              }
+            ],
+            "yAxes": [
+              {
+                "label": "count"
+              }
+            ]
+          }
+        ],
+        "time": {
+          "from": "now-1h",
+          "to": "now"
+        },
+        "refresh": "30s"
+      }
+    }

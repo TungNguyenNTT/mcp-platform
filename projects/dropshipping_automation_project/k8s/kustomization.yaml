@@ -1,0 +1,43 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: dropshipping-automation
+
+resources:
+- namespace.yaml
+- configmap.yaml
+- secret.yaml
+- deployment.yaml
+- service.yaml
+- ingress.yaml
+- hpa.yaml
+- pdb.yaml
+- monitoring.yaml
+
+commonLabels:
+  app: dropshipping-automation-server
+  version: v1.0.0
+  component: automation
+
+images:
+- name: dropshipping-automation-server
+  newTag: latest
+
+patchesStrategicMerge:
+- |-
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: dropshipping-automation-server
+  spec:
+    template:
+      spec:
+        containers:
+        - name: dropshipping-automation-server
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"

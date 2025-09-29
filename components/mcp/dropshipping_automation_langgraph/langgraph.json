@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "dropshipping_automation_agent": "./core.py:get_agent"
+  },
+  "env": ".env"
+}

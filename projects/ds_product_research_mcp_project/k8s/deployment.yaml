@@ -1,0 +1,128 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ds-product-research-mcp
+  labels:
+    app: ds-product-research-mcp
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ds-product-research-mcp
+  template:
+    metadata:
+      labels:
+        app: ds-product-research-mcp
+        version: v1.0.0
+    spec:
+      containers:
+      - name: ds-product-research-mcp
+        image: ds-product-research-mcp:latest
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: HOST
+          value: "0.0.0.0"
+        - name: PORT
+          value: "8000"
+        - name: LOG_LEVEL
+          value: "info"
+        - name: MONGODB_MARKET_ANALYST_HOST
+          value: "mongodb-market-analyst"
+        - name: MONGODB_MARKET_ANALYST_PORT
+          value: "27017"
+        - name: MONGODB_MARKET_ANALYST_DATABASE
+          value: "market_analyst"
+        - name: MONGODB_ALIEXPRESS_CRAWLER_HOST
+          value: "mongodb-aliexpress-crawler"
+        - name: MONGODB_ALIEXPRESS_CRAWLER_PORT
+          value: "27017"
+        - name: MONGODB_ALIEXPRESS_CRAWLER_DATABASE
+          value: "aliexpress_crawler"
+        - name: MONGODB_SOCIAL_CRAWLER_HOST
+          value: "mongodb-social-crawler"
+        - name: MONGODB_SOCIAL_CRAWLER_PORT
+          value: "27017"
+        - name: MONGODB_SOCIAL_CRAWLER_DATABASE
+          value: "social_crawler"
+        - name: MYSQL_PRODUCT_ANALYST_HOST
+          value: "mysql-product-analyst"
+        - name: MYSQL_PRODUCT_ANALYST_PORT
+          value: "3306"
+        - name: MYSQL_PRODUCT_ANALYST_DATABASE
+          value: "product_analyst"
+        - name: MYSQL_PRODUCT_ANALYST_USERNAME
+          value: "root"
+        - name: MYSQL_PRODUCT_ANALYST_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: product-analyst-password
+        - name: MYSQL_TREND_DATABASE_HOST
+          value: "mysql-trend-database"
+        - name: MYSQL_TREND_DATABASE_PORT
+          value: "3306"
+        - name: MYSQL_TREND_DATABASE_DATABASE
+          value: "trend_database"
+        - name: MYSQL_TREND_DATABASE_USERNAME
+          value: "root"
+        - name: MYSQL_TREND_DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: trend-database-password
+        - name: MYSQL_ACCOUNTS_HOST
+          value: "mysql-accounts"
+        - name: MYSQL_ACCOUNTS_PORT
+          value: "3306"
+        - name: MYSQL_ACCOUNTS_DATABASE
+          value: "accounts"
+        - name: MYSQL_ACCOUNTS_USERNAME
+          value: "root"
+        - name: MYSQL_ACCOUNTS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: accounts-password
+        - name: REDIS_HOST
+          value: "redis"
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_DB
+          value: "0"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+        - name: data
+          mountPath: /app/data
+      volumes:
+      - name: logs
+        emptyDir: {}
+      - name: data
+        emptyDir: {}
+      restartPolicy: Always

@@ -1,0 +1,9 @@
+{
+  "dependencies": [
+    "."
+  ],
+  "graphs": {
+    "product_intelligence_agent": "./components/mcp/product_intelligence_langgraph/core.py:graph"
+  },
+  "env": ".env"
+}

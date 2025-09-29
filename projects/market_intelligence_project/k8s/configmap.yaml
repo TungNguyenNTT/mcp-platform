@@ -1,0 +1,122 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: market-intelligence-config
+  namespace: mcp-platform
+  labels:
+    app: market-intelligence-server
+    component: mcp-server
+data:
+  # Application Configuration
+  app.yaml: |
+    server:
+      name: "Market Intelligence MCP Server"
+      version: "1.0.0"
+      environment: "production"
+      debug: false
+    
+    database:
+      postgres:
+        pool_size: 20
+        max_overflow: 0
+        pool_timeout: 30
+        echo: false
+      clickhouse:
+        timeout: 30
+        compression: true
+        secure: true
+    
+    cache:
+      redis:
+        max_connections: 20
+        socket_timeout: 5
+        socket_connect_timeout: 5
+        retry_on_timeout: true
+    
+    monitoring:
+      metrics:
+        enabled: true
+        port: 9090
+        path: "/metrics"
+      logging:
+        level: "INFO"
+        format: "json"
+        include_timestamp: true
+        include_level: true
+        include_logger: true
+      health_checks:
+        enabled: true
+        interval: 30
+        timeout: 5
+    
+    business_logic:
+      trend_analysis:
+        default_confidence_threshold: 0.7
+        max_forecast_periods: 365
+        cache_ttl_seconds: 3600
+      competitor_tracking:
+        default_tracking_metrics: ["price", "product_count", "market_share"]
+        alert_thresholds:
+          price_change_percent: 10
+          market_share_change_percent: 2
+          revenue_growth_percent: 20
+        cache_ttl_seconds: 1800
+      niche_identification:
+        default_opportunity_threshold: 0.6
+        max_niches_per_request: 100
+        cache_ttl_seconds: 7200
+      market_sizing:
+        default_geographic_scope: "global"
+        max_forecast_years: 10
+        cache_ttl_seconds: 3600
+      sentiment_analysis:
+        default_data_sources: ["social_media", "news", "reviews"]
+        max_mentions_per_source: 10000
+        cache_ttl_seconds: 900
+  
+  # Feature Flags
+  features.yaml: |
+    features:
+      trend_forecasting: true
+      competitor_alerts: true
+      niche_discovery: true
+      market_forecasting: true
+      sentiment_analysis: true
+      real_time_updates: false
+      advanced_analytics: true
+      ml_predictions: true
+      data_export: true
+      api_rate_limiting: true
+  
+  # Security Configuration
+  security.yaml: |
+    security:
+      authentication:
+        enabled: true
+        jwt_secret_key: "CHANGE_ME_IN_PRODUCTION"
+        token_expiry_hours: 24
+        refresh_token_expiry_days: 7
+      
+      authorization:
+        enabled: true
+        rbac_enabled: true
+        default_role: "viewer"
+        roles:
+          - name: "viewer"
+            permissions: ["read:trends", "read:competitors", "read:niches"]
+          - name: "analyst"
+            permissions: ["read:trends", "read:competitors", "read:niches", "read:sizing", "read:sentiment"]
+          - name: "admin"
+            permissions: ["*"]
+      
+      rate_limiting:
+        enabled: true
+        requests_per_minute: 100
+        burst_size: 20
+        window_size_minutes: 1
+      
+      data_privacy:
+        gdpr_compliance: true
+        data_retention_days: 365
+        anonymization_enabled: true
+        audit_logging: true

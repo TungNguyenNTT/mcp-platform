@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: operational-support-config
+  namespace: mcp-platform
+  labels:
+    app: operational-support-server
+data:
+  # Server Configuration
+  HOST: "0.0.0.0"
+  PORT: "8000"
+  LOG_LEVEL: "INFO"
+  
+  # Database Configuration
+  DB_POOL_SIZE: "20"
+  DB_MAX_OVERFLOW: "30"
+  DB_POOL_TIMEOUT: "30"
+  DB_POOL_RECYCLE: "3600"
+  
+  # Cache Configuration
+  CACHE_TTL: "3600"
+  CACHE_MAX_CONNECTIONS: "50"
+  CACHE_RETRY_ON_TIMEOUT: "true"
+  
+  # Performance Configuration
+  MAX_WORKERS: "10"
+  REQUEST_TIMEOUT: "30"
+  RESPONSE_TIMEOUT: "60"
+  
+  # Monitoring Configuration
+  METRICS_ENABLED: "true"
+  HEALTH_CHECK_INTERVAL: "30"
+  ALERT_THRESHOLD_RESPONSE_TIME: "200"
+  ALERT_THRESHOLD_ERROR_RATE: "5"
+  
+  # Business Configuration
+  INVENTORY_REORDER_THRESHOLD: "20"
+  QUALITY_PASS_THRESHOLD: "4.0"
+  SUPPLIER_PERFORMANCE_THRESHOLD: "3.5"
+  ORDER_FULFILLMENT_SLA_HOURS: "48"
+  
+  # Feature Flags
+  ENABLE_ML_OPTIMIZATION: "true"
+  ENABLE_AUTOMATED_QUALITY: "false"
+  ENABLE_REAL_TIME_ALERTS: "true"
+  ENABLE_PREDICTIVE_ANALYTICS: "true"

@@ -1,0 +1,143 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: integration-servers
+  labels:
+    app: integration-servers
+    component: mcp-server
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: integration-servers
+  template:
+    metadata:
+      labels:
+        app: integration-servers
+        component: mcp-server
+    spec:
+      containers:
+      - name: integration-servers
+        image: integration-servers:latest
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: integration-servers-config
+              key: postgres_host
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: integration-servers-config
+              key: postgres_port
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: integration-servers-config
+              key: postgres_db
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: integration-servers-secrets
+              key: postgres_user
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: integration-servers-secrets
+              key: postgres_password
+        - name: CLICKHOUSE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: integration-servers-config
+              key: clickhouse_host
+        - name: CLICKHOUSE_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: integration-servers-config
+              key: clickhouse_port
+        - name: CLICKHOUSE_DB
+          valueFrom:
+            configMapKeyRef:
+              name: integration-servers-config
+              key: clickhouse_db
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: integration-servers-config
+              key: redis_host
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: integration-servers-config
+              key: redis_port
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+      volumes:
+      - name: logs
+        emptyDir: {}
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: integration-servers-service
+  labels:
+    app: integration-servers
+spec:
+  selector:
+    app: integration-servers
+  ports:
+  - port: 8000
+    targetPort: 8000
+    name: http
+  type: ClusterIP
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: integration-servers-config
+data:
+  postgres_host: "postgres-service"
+  postgres_port: "5432"
+  postgres_db: "integration_servers"
+  clickhouse_host: "clickhouse-service"
+  clickhouse_port: "8123"
+  clickhouse_db: "integration_analytics"
+  redis_host: "redis-service"
+  redis_port: "6379"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: integration-servers-secrets
+type: Opaque
+data:
+  postgres_user: cG9zdGdyZXM=  # base64 encoded "postgres"
+  postgres_password: cGFzc3dvcmQ=  # base64 encoded "password"

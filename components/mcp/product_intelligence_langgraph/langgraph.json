@@ -1,0 +1,13 @@
+{
+  "graphs": {
+    "agent": "./core.py:graph"
+  },
+  "dependencies": [
+    "langchain-openai",
+    "langgraph",
+    "structlog",
+    "mcp",
+    "langchain-mcp-adapters"
+  ],
+  "env": ".env"
+}

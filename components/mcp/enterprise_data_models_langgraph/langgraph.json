@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "enterprise_data_models_agent": "./core.py:create_enterprise_data_models_agent"
+  },
+  "env": ".env"
+}

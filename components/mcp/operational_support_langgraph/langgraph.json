@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "operational_support_agent": "./core.py:create_agent"
+  },
+  "env": ".env"
+}

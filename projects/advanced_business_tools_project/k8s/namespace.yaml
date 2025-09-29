@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: advanced-business-tools
+  labels:
+    name: advanced-business-tools
+    app: advanced-business-tools-mcp
+    version: "1.0.0"
+    environment: production

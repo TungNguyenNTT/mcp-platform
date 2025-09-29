@@ -1,0 +1,199 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: advanced-business-tools-mcp-monitor
+  namespace: advanced-business-tools
+  labels:
+    app: advanced-business-tools-mcp
+    version: "1.0.0"
+    monitoring: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: advanced-business-tools-mcp
+      version: "1.0.0"
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+    honorLabels: true
+    relabelings:
+    - sourceLabels: [__meta_kubernetes_pod_name]
+      targetLabel: pod
+    - sourceLabels: [__meta_kubernetes_pod_node_name]
+      targetLabel: node
+    - sourceLabels: [__meta_kubernetes_namespace]
+      targetLabel: namespace
+  namespaceSelector:
+    matchNames:
+    - advanced-business-tools
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: advanced-business-tools-mcp-rules
+  namespace: advanced-business-tools
+  labels:
+    app: advanced-business-tools-mcp
+    version: "1.0.0"
+    monitoring: prometheus
+spec:
+  groups:
+  - name: advanced-business-tools-mcp.rules
+    rules:
+    # Health Check Rules
+    - alert: AdvancedBusinessToolsDown
+      expr: up{job="advanced-business-tools-mcp-service"} == 0
+      for: 1m
+      labels:
+        severity: critical
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Advanced Business Tools MCP Server is down"
+        description: "Advanced Business Tools MCP Server has been down for more than 1 minute."
+    
+    # Performance Rules
+    - alert: HighResponseTime
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="advanced-business-tools-mcp-service"}[5m])) > 0.2
+      for: 2m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "High response time detected"
+        description: "95th percentile response time is above 200ms for more than 2 minutes."
+    
+    - alert: HighErrorRate
+      expr: rate(http_requests_total{job="advanced-business-tools-mcp-service",status=~"5.."}[5m]) / rate(http_requests_total{job="advanced-business-tools-mcp-service"}[5m]) > 0.05
+      for: 1m
+      labels:
+        severity: critical
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "High error rate detected"
+        description: "Error rate is above 5% for more than 1 minute."
+    
+    # Resource Rules
+    - alert: HighCPUUsage
+      expr: rate(container_cpu_usage_seconds_total{pod=~"advanced-business-tools-mcp-.*"}[5m]) > 0.8
+      for: 5m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "High CPU usage detected"
+        description: "CPU usage is above 80% for more than 5 minutes."
+    
+    - alert: HighMemoryUsage
+      expr: container_memory_usage_bytes{pod=~"advanced-business-tools-mcp-.*"} / container_spec_memory_limit_bytes{pod=~"advanced-business-tools-mcp-.*"} > 0.9
+      for: 5m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "High memory usage detected"
+        description: "Memory usage is above 90% for more than 5 minutes."
+    
+    # Business Logic Rules
+    - alert: CrossDomainAnalyticsFailure
+      expr: rate(cross_domain_analytics_errors_total[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Cross-domain analytics failures detected"
+        description: "Cross-domain analytics error rate is above 0.1 errors per second."
+    
+    - alert: PredictiveAnalyticsFailure
+      expr: rate(predictive_analytics_errors_total[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Predictive analytics failures detected"
+        description: "Predictive analytics error rate is above 0.1 errors per second."
+    
+    - alert: BusinessProcessAutomationFailure
+      expr: rate(business_process_automation_errors_total[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Business process automation failures detected"
+        description: "Business process automation error rate is above 0.1 errors per second."
+    
+    - alert: AdvancedReportingFailure
+      expr: rate(advanced_reporting_errors_total[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Advanced reporting failures detected"
+        description: "Advanced reporting error rate is above 0.1 errors per second."
+    
+    - alert: DataIntegrationFailure
+      expr: rate(data_integration_errors_total[5m]) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Data integration failures detected"
+        description: "Data integration error rate is above 0.1 errors per second."
+    
+    # Database Connection Rules
+    - alert: DatabaseConnectionFailure
+      expr: database_connection_failures_total > 0
+      for: 1m
+      labels:
+        severity: critical
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Database connection failures detected"
+        description: "Database connection failures have been detected."
+    
+    - alert: CacheConnectionFailure
+      expr: cache_connection_failures_total > 0
+      for: 1m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Cache connection failures detected"
+        description: "Cache connection failures have been detected."
+    
+    # Business Metrics Rules
+    - alert: LowCrossDomainInsightGeneration
+      expr: rate(cross_domain_insights_generated_total[1h]) < 1
+      for: 30m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Low cross-domain insight generation"
+        description: "Cross-domain insight generation rate is below 1 per hour for 30 minutes."
+    
+    - alert: LowPredictiveModelAccuracy
+      expr: predictive_model_accuracy < 0.8
+      for: 10m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "Low predictive model accuracy"
+        description: "Predictive model accuracy is below 80% for 10 minutes."
+    
+    - alert: HighWorkflowFailureRate
+      expr: rate(workflow_failures_total[5m]) / rate(workflow_executions_total[5m]) > 0.1
+      for: 5m
+      labels:
+        severity: warning
+        service: advanced-business-tools-mcp
+      annotations:
+        summary: "High workflow failure rate"
+        description: "Workflow failure rate is above 10% for 5 minutes."

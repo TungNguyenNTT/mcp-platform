@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: platform-bi-server
+  namespace: mcp-platform
+  labels:
+    app: platform-bi-server
+    component: mcp-server
+    tier: business-intelligence
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: mcp-platform
+  name: platform-bi-server
+  labels:
+    app: platform-bi-server
+    component: mcp-server
+    tier: business-intelligence
+rules:
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-bi-server
+  namespace: mcp-platform
+  labels:
+    app: platform-bi-server
+    component: mcp-server
+    tier: business-intelligence
+subjects:
+- kind: ServiceAccount
+  name: platform-bi-server
+  namespace: mcp-platform
+roleRef:
+  kind: Role
+  name: platform-bi-server
+  apiGroup: rbac.authorization.k8s.io

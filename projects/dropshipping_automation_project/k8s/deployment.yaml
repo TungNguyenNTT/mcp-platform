@@ -1,0 +1,304 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dropshipping-automation-server
+  namespace: dropshipping-automation
+  labels:
+    app: dropshipping-automation-server
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: dropshipping-automation-server
+  template:
+    metadata:
+      labels:
+        app: dropshipping-automation-server
+        version: v1.0.0
+    spec:
+      containers:
+      - name: dropshipping-automation-server
+        image: dropshipping-automation-server:latest
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        - containerPort: 9090
+          name: metrics
+          protocol: TCP
+        env:
+        # Database Configuration
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: POSTGRES_HOST
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: POSTGRES_PORT
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: POSTGRES_DB
+        - name: POSTGRES_USER
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: POSTGRES_PASSWORD
+        
+        # ClickHouse Configuration
+        - name: CLICKHOUSE_URL
+          value: "http://$(CLICKHOUSE_HOST):$(CLICKHOUSE_PORT)"
+        - name: CLICKHOUSE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: CLICKHOUSE_HOST
+        - name: CLICKHOUSE_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: CLICKHOUSE_PORT
+        - name: CLICKHOUSE_DB
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: CLICKHOUSE_DB
+        - name: CLICKHOUSE_USER
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: CLICKHOUSE_USER
+        - name: CLICKHOUSE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: CLICKHOUSE_PASSWORD
+        
+        # Redis Configuration
+        - name: REDIS_URL
+          value: "redis://$(REDIS_HOST):$(REDIS_PORT)/$(REDIS_DB)"
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: REDIS_HOST
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: REDIS_PORT
+        - name: REDIS_DB
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: REDIS_DB
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: REDIS_PASSWORD
+        
+        # Application Configuration
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: LOG_LEVEL
+        - name: ENVIRONMENT
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: ENVIRONMENT
+        - name: SERVER_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: SERVER_HOST
+        - name: SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: SERVER_PORT
+        - name: WORKERS
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: WORKERS
+        
+        # Monitoring Configuration
+        - name: METRICS_ENABLED
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: METRICS_ENABLED
+        - name: HEALTH_CHECK_ENABLED
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: HEALTH_CHECK_ENABLED
+        
+        # API Keys
+        - name: SHOPIFY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: SHOPIFY_API_KEY
+        - name: SHOPIFY_API_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: SHOPIFY_API_SECRET
+        - name: AMAZON_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: AMAZON_ACCESS_KEY
+        - name: AMAZON_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: AMAZON_SECRET_KEY
+        - name: STRIPE_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: STRIPE_SECRET_KEY
+        - name: STRIPE_PUBLISHABLE_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: STRIPE_PUBLISHABLE_KEY
+        
+        # Security Configuration
+        - name: JWT_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: JWT_SECRET_KEY
+        - name: JWT_ALGORITHM
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: JWT_ALGORITHM
+        - name: ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: ENCRYPTION_KEY
+        - name: WEBHOOK_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: dropshipping-automation-secrets
+              key: WEBHOOK_SECRET
+        
+        # Workflow Configuration
+        - name: MAX_WORKFLOW_RETRIES
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: MAX_WORKFLOW_RETRIES
+        - name: WORKFLOW_TIMEOUT_SECONDS
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: WORKFLOW_TIMEOUT_SECONDS
+        
+        # Platform Integration Configuration
+        - name: SYNC_FREQUENCY_MINUTES
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: SYNC_FREQUENCY_MINUTES
+        - name: MAX_SYNC_RETRIES
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: MAX_SYNC_RETRIES
+        
+        # Process Optimization Configuration
+        - name: OPTIMIZATION_BATCH_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: OPTIMIZATION_BATCH_SIZE
+        - name: OPTIMIZATION_FREQUENCY_HOURS
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: OPTIMIZATION_FREQUENCY_HOURS
+        
+        # Exception Handling Configuration
+        - name: EXCEPTION_RETRY_ATTEMPTS
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: EXCEPTION_RETRY_ATTEMPTS
+        - name: EXCEPTION_RETRY_DELAY_SECONDS
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: EXCEPTION_RETRY_DELAY_SECONDS
+        
+        # Performance Monitoring Configuration
+        - name: MONITORING_INTERVAL_MINUTES
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: MONITORING_INTERVAL_MINUTES
+        - name: METRICS_RETENTION_HOURS
+          valueFrom:
+            configMapKeyRef:
+              name: dropshipping-automation-config
+              key: METRICS_RETENTION_HOURS
+        
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+      
+      volumes:
+      - name: logs
+        emptyDir: {}
+      
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30

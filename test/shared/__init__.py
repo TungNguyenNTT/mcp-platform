@@ -1,0 +1,1 @@
+"""Shared testing infrastructure for the MCP Platform."""

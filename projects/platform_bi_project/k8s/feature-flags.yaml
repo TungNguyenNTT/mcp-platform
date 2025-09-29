@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-bi-feature-flags
+  namespace: mcp-platform
+  labels:
+    app: platform-bi-server
+    component: mcp-server
+    tier: business-intelligence
+data:
+  enable_feature_flags: "true"
+  enable_advanced_analytics: "true"
+  enable_ml_predictions: "true"
+  enable_real_time_dashboard: "true"
+  enable_automated_reporting: "true"
+  enable_customer_segmentation: "true"
+  enable_revenue_forecasting: "true"
+  enable_performance_optimization: "true"
+  enable_alerting: "true"
+  enable_caching: "true"
+  enable_circuit_breaker: "true"
+  enable_rate_limiting: "true"
+  enable_metrics_collection: "true"
+  enable_tracing: "true"
+  enable_health_checks: "true"
+  enable_graceful_shutdown: "true"
+  enable_hot_reload: "false"
+  enable_debug_mode: "false"
+  enable_test_mode: "false"
+  enable_mock_data: "false"

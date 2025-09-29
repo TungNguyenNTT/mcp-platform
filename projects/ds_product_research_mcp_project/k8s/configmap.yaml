@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ds-product-research-mcp-config
+  labels:
+    app: ds-product-research-mcp
+data:
+  # Application configuration
+  HOST: "0.0.0.0"
+  PORT: "8000"
+  LOG_LEVEL: "info"
+  
+  # MongoDB Market Analyst
+  MONGODB_MARKET_ANALYST_HOST: "mongodb-market-analyst"
+  MONGODB_MARKET_ANALYST_PORT: "27017"
+  MONGODB_MARKET_ANALYST_DATABASE: "market_analyst"
+  
+  # MongoDB AliExpress Crawler
+  MONGODB_ALIEXPRESS_CRAWLER_HOST: "mongodb-aliexpress-crawler"
+  MONGODB_ALIEXPRESS_CRAWLER_PORT: "27017"
+  MONGODB_ALIEXPRESS_CRAWLER_DATABASE: "aliexpress_crawler"
+  
+  # MongoDB Social Crawler
+  MONGODB_SOCIAL_CRAWLER_HOST: "mongodb-social-crawler"
+  MONGODB_SOCIAL_CRAWLER_PORT: "27017"
+  MONGODB_SOCIAL_CRAWLER_DATABASE: "social_crawler"
+  
+  # MySQL Product Analyst
+  MYSQL_PRODUCT_ANALYST_HOST: "mysql-product-analyst"
+  MYSQL_PRODUCT_ANALYST_PORT: "3306"
+  MYSQL_PRODUCT_ANALYST_DATABASE: "product_analyst"
+  MYSQL_PRODUCT_ANALYST_USERNAME: "root"
+  
+  # MySQL Trend Database
+  MYSQL_TREND_DATABASE_HOST: "mysql-trend-database"
+  MYSQL_TREND_DATABASE_PORT: "3306"
+  MYSQL_TREND_DATABASE_DATABASE: "trend_database"
+  MYSQL_TREND_DATABASE_USERNAME: "root"
+  
+  # MySQL Accounts
+  MYSQL_ACCOUNTS_HOST: "mysql-accounts"
+  MYSQL_ACCOUNTS_PORT: "3306"
+  MYSQL_ACCOUNTS_DATABASE: "accounts"
+  MYSQL_ACCOUNTS_USERNAME: "root"
+  
+  # Redis
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  
+  # Cache configuration
+  CACHE_DEFAULT_TTL: "3600"
+  CACHE_PREFIX: "ds_product_research:"
+  CACHE_ENABLE_COMPRESSION: "true"
+  CACHE_ENABLE_SERIALIZATION: "true"
+  
+  # Database pool configuration
+  DB_POOL_SIZE: "10"
+  DB_MAX_OVERFLOW: "20"
+  DB_POOL_TIMEOUT: "30"
+  DB_POOL_RECYCLE: "3600"
